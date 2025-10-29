@@ -1,0 +1,59 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.benchmark)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace 'com.sanad.benchmark'
+    compileSdk 35
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    defaultConfig {
+        minSdk 24
+        targetSdk 35
+        testInstrumentationRunner 'androidx.benchmark.junit4.AndroidBenchmarkRunner'
+
+        def iterationCount = 2
+
+        buildConfigField "int", "FIB_ARG", "10"
+        buildConfigField "int", "ITER_COUNT", iterationCount.toString()
+
+        testInstrumentationRunnerArguments['androidx.benchmark.enabled'] = "true"
+        testInstrumentationRunnerArguments['g'] = iterationCount.toString()
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR,LOW-BATTERY"
+
+    }
+
+    testBuildType = "release"
+    buildTypes {
+        debug {
+            // Since debuggable can"t be modified by gradle for library modules,
+            // it must be done in a manifest - see src/androidTest/AndroidManifest.xml
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "benchmark-proguard-rules.pro"
+        }
+        release {
+            isDefault = true
+        }
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+}
+
+dependencies {
+    implementation libs.androidx.core.ktx
+    androidTestImplementation libs.androidx.runner
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.junit
+    androidTestImplementation libs.androidx.benchmark.junit4
+    androidTestImplementation project(':app:fibonacci_library')
+
+}
